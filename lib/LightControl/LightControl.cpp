@@ -1,22 +1,25 @@
 #include "LightControl.h"
 #include "config.h"
+#include "esp_log.h"
+
+static const char* TAG = "LIGHT";
 
 static float lightControl = NAN;
 
 void setupLightControl() {
-  Serial.println("LightControl inicializálva.");
+  ESP_LOGI(TAG, "LightControl inicializálva.");
 }
 
 void readLightControl() {
   float t = 33.3;
 
   if (isnan(t)) {
-    Serial.println("Hiba: nem sikerült a LightControl olvasás.");
+    ESP_LOGW(TAG, "Hiba: nem sikerült a LightControl olvasás.");
     return;
   }
 
   lightControl = t;
-  Serial.printf("LightControl: %.1f\n", lightControl);
+  ESP_LOGI(TAG, "LightControl: %.1f\n", lightControl);
 }
 
 float getLightControl() { return lightControl; }

@@ -1,5 +1,8 @@
 #include "PwmControl.h"
 #include "config.h"
+#include "esp_log.h"
+
+static const char* TAG = "PWM";
 
 const uint8_t pwmPins[CHANNELS] = {
   PWM_PIN_1,
@@ -30,6 +33,7 @@ void updatePWMGradually() {
       if (targetLevels[i] > currentLevels[i]) currentLevels[i] += STEP_SIZE;
       else currentLevels[i] -= STEP_SIZE;
       ledcWrite(i, (int)currentLevels[i]);
+      ESP_LOGI(TAG, "Channel %d PWM updated to %d\n", i, (int)currentLevels[i]);
     }
   }
 }

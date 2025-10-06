@@ -3,6 +3,9 @@
 #include "config.h"
 #include "secrets.h"  // WiFi és ThingSpeak kulcsok
 #include <WiFi.h>
+#include "esp_log.h"
+
+static const char* TAG = "THINGSPEAK";
 
 WiFiClient client;
 
@@ -17,10 +20,10 @@ bool sendToThingSpeak(float temperature, float humidity, float tempDS18B20, floa
 
   int result = ThingSpeak.writeFields(THINGSPEAK_CHANNEL_ID, THINGSPEAK_API_KEY);
   if (result == 200) {
-    Serial.println("✅ Adatok sikeresen elküldve.");
+    ESP_LOGI(TAG, "✅ Adatok sikeresen elküldve.");
     return true;
   } else {
-    Serial.printf("❌ Küldési hiba, kód: %d\n", result);
+    ESP_LOGW(TAG, "❌ Küldési hiba, kód: %d\n", result);
     return false;
   }
 }

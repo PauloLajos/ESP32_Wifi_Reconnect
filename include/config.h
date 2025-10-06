@@ -2,6 +2,10 @@
 
 // ====== PWM beállítások ====================================================
 
+// PWM frissítési időköz (ms)
+#define PWM_UPDATE_INTERVAL 1000  // 1000 ms = 1 másodperc
+#define PWM_TASK_CHECK_INTERVAL 60000 // 60000 ms = 1 perc
+
 // PWM csatornák száma
 #define CHANNELS 4
 
@@ -16,12 +20,6 @@
 
 // Felbontás (bit) — 8, 10, 12, vagy akár 16 lehet
 #define PWM_RESOLUTION 10
-
-// Csatornák hozzárendelése
-#define PWM_CH0 0
-#define PWM_CH1 1
-#define PWM_CH2 2
-#define PWM_CH3 3
 
 // Maximális duty (a felbontás alapján)
 #define PWM_DUTY_MAX ((1 << PWM_RESOLUTION) - 1)
@@ -42,18 +40,18 @@
 // DHT szenzorhoz
 #define DHT_PIN 4
 #define DHT_TYPE DHT22
-#define DHT_INTERVAL 5*1000  // 1000 ms = 1 másodperc
+#define DHT_INTERVAL 20*1000  // 1000 ms = 1 másodperc
 
 // DS18B20 szenzorhoz
 #define DS18_PIN 17
-#define DS18_INTERVAL 10*1000  // 1000 ms = 1 másodperc
+#define DS18_INTERVAL 20*1000  // 1000 ms = 1 másodperc
 
 // LightControl szenzorhoz
-#define LightControl_INTERVAL 10*1000  // 1000 ms = 1 másodperc
+#define LightControl_INTERVAL 20*1000  // 1000 ms = 1 másodperc
 
 // LDR szenzorhoz
 #define LDR_PIN 34
-#define LDR_INTERVAL 10*1000  // 1000 ms = 1 másodperc
+#define LDR_INTERVAL 20*1000  // 1000 ms = 1 másodperc
 
 // ThingSpeak küldési időköz
 #define THINGSPEAK_INTERVAL 60*1000  // 1000 ms = 1 másodperc
@@ -62,8 +60,6 @@
 
 // NTP szerver címe
 #define NTP_SERVER "pool.ntp.org"
-// Időzóna eltolás (másodpercben): pl. CET = 3600
-#define GMT_OFFSET_SEC 3600
-// Nyári idő (másodpercben): CEST = 3600, ha nincs -> 0
-#define DAYLIGHT_OFFSET_SEC 3600
-
+#define NTP_SERVER2 "time.nist.gov"
+// Időzóna beállítás (CET/CEST)
+#define TIMEZONE "CET-1CEST,M3.5.0/2,M10.5.0/3"

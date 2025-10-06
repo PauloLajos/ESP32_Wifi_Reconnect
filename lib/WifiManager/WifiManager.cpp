@@ -1,25 +1,25 @@
 #include <WiFi.h>
 #include "WifiManager.h"
 #include "secrets.h"
+#include "esp_log.h"
 
+static const char* TAG = "WIFI";
 
 void ConnectedToAP_Handler(WiFiEvent_t wifi_event, WiFiEventInfo_t wifi_info) {
-  Serial.println("Connected To The WiFi Network");
+  ESP_LOGI(TAG, "Connected To The WiFi Network");
 }
 
 void GotIP_Handler(WiFiEvent_t wifi_event, WiFiEventInfo_t wifi_info) {
-  Serial.print("Local ESP32 IP: ");
-  Serial.println(WiFi.localIP());
+  ESP_LOGI(TAG, "Local ESP32 IP: %s", WiFi.localIP().toString().c_str());
 }
 
 void WiFi_Disconnected_Handler(WiFiEvent_t wifi_event, WiFiEventInfo_t wifi_info) {
-  Serial.println("Disconnected From WiFi Network");
+  ESP_LOGW(TAG, "Disconnected From WiFi Network");
   // Attempt Re-Connection
   WiFi.reconnect();
 }
 
 void setupWifi() {
-
   WiFi.mode(WIFI_STA);
   WiFi.onEvent(ConnectedToAP_Handler, ARDUINO_EVENT_WIFI_STA_CONNECTED);
   WiFi.onEvent(GotIP_Handler, ARDUINO_EVENT_WIFI_STA_GOT_IP);
@@ -29,9 +29,9 @@ void setupWifi() {
     int retries = 0;
     while (WiFi.status() != WL_CONNECTED) {
         delay(500);
-        Serial.print(".");
+        ESP_LOGI(TAG, "waiting for WiFi... (%d)", ++retries);
         if (++retries > 40) {
-            Serial.println("\nSikertelen csatlakozás!");
+            ESP_LOGW(TAG, "\nSikertelen csatlakozás!");
             return;
         }
     }
