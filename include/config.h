@@ -6,12 +6,12 @@
 #define LED_BLINK_FAST 200    // gyors villogás (WiFi nincs)
 
 // DHT szenzorhoz
-#define DHT_PIN 22
+#define DHT_PIN 4
 #define DHT_TYPE DHT22
 #define DHT_INTERVAL 5*1000  // 1000 ms = 1 másodperc
 
 // DS18B20 szenzorhoz
-#define DS18_PIN 21
+#define DS18_PIN 17
 #define DS18_INTERVAL 10*1000  // 1000 ms = 1 másodperc
 
 // LightControl szenzorhoz
