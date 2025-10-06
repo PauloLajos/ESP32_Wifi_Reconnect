@@ -1,5 +1,5 @@
 #include <TaskSchedulerDeclarations.h>
-#include "Scheduler.h"
+#include "Tasks.h"
 #include "DHTReader.h"
 #include "ThingSpeakSend.h"
 #include "FlashLed.h"
@@ -8,10 +8,22 @@
 #include "LDRSensor.h"
 #include "DS18Reader.h"
 #include "LightControl.h"
+#include "PwmControl.h"
+#include "ScheduleTable.h"
 
 
 
 Scheduler runner;
+
+void taskUpdatePWM_cb();
+void taskCheckHour_cb();
+
+Task taskUpdatePWM(1000, TASK_FOREVER, &taskUpdatePWM_cb);  // 1 másodpercenként lép
+Task taskCheckHour(60000, TASK_FOREVER, &taskCheckHour_cb); // percenként ellenőriz
+
+static float newTargets[CHANNELS];
+static int lastHour = -1;
+
 
 void taskReadDHTCallback();
 void taskReadDS18Callback();
@@ -31,7 +43,7 @@ Task taskReadLightControl(LightControl_INTERVAL, TASK_FOREVER, &taskReadLightCon
 Task taskReadLDR(LDR_INTERVAL, TASK_FOREVER, &taskReadLDRCallback, &runner);  // LDR olvasó feladat
 Task taskSendThingSpeak(THINGSPEAK_INTERVAL, TASK_FOREVER, &taskSendThingSpeakCallback, &runner); // ThingSpeak küldő feladat
 
-void setupScheduler() {
+void setupTasks() {
   Serial.println("Connecting to WiFi...");
   setupWifi();
   Serial.println();
@@ -51,16 +63,46 @@ void setupScheduler() {
   Serial.println("LED setup...");
   setupFlashLed();
 
+  runner.init();
+
+  runner.addTask(taskUpdatePWM);
+  runner.addTask(taskCheckHour);
+  runner.addTask(taskReadDHT);
+  runner.addTask(taskReadDS18);
+  runner.addTask(taskReadLightControl);
+  runner.addTask(taskReadLDR);
+  runner.addTask(taskSendThingSpeak);
+
+  taskUpdatePWM.enable();
+  taskCheckHour.enable();
   taskReadDHT.enable();
   taskReadDS18.enable();
   taskReadLightControl.enable();
   taskReadLDR.enable();
   taskSendThingSpeak.enable();
+
   flashLed(3, LED_BLINK_FAST); // Induláskor gyors villogás
 }
 
-void runScheduler() {
+
+
+void runTasks() {
   runner.execute();
+}
+
+
+
+void taskUpdatePWM_cb() {
+  updatePWMGradually();
+}
+
+void taskCheckHour_cb() {
+  int hour = (millis() / 3600000UL) % 24;
+  if (hour != lastHour) {
+    getTargetForCurrentHour(newTargets);
+    setTargetLevels(newTargets);
+    lastHour = hour;
+  }
 }
 
 void taskReadDHTCallback() {
